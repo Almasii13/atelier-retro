@@ -105,7 +105,7 @@ def main():
     # 3) carré 超 or — même carré ; 超 détouré
     img = cv2.imread(str(REF / "cho_carre_redressee.png"))
     carre = [[round(x, 3), round(y, 3)] for x, y in rrect(SQ, 0.8, 10)]
-    CH = contours(img, [4.3, 2.9, 14.25, 12.8], 60, blur=0.8, eps=0.01, liss=5)
+    CH = contours(img, [4.3, 2.9, 14.25, 12.8], 60, blur=1.2, eps=0.003, lisse_mm=0.22)
     fiche("medaille_carre_cho", "Médaille carré 超 or — 10,6 × 10,55 mm", carre,
           degrade(img, carre, angle=135), 135, CH, "超", img, [SQ[0] - .4, SQ[1] - .4, SQ[2] + .4, SQ[3] + .4])
 
@@ -116,7 +116,7 @@ def main():
 
     def clip(cm, X0, Y0, S):
         cv2.circle(cm, (int((C[0] - X0) * S), int((C[1] - Y0) * S)), int((R - 0.25) * S), 1, -1)
-    G = contours(img, [C[0] - R, C[1] - R, C[0] + R, C[1] + R], 85, blur=1.2, eps=0.012, clip=clip, liss=13)
+    G = contours(img, [C[0] - R, C[1] - R, C[0] + R, C[1] + R], 85, blur=2.0, eps=0.003, clip=clip, lisse_mm=0.32)
     disque = cercle(C, R)
     fiche("medaille_ronde_cho_500", "Médaille ronde 超 or (carte 500) — 11,1 mm", disque,
           degrade(img, disque, angle=135, eclair=1.08), 135, G, "超", img, [C[0] - R - .4, C[1] - R - .4, C[0] + R + .4, C[1] + R + .4])
