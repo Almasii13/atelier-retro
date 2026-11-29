@@ -17,6 +17,7 @@ import cv2
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from detourage_glyphe import contours, overlay, K  # noqa: E402
 from or_carddass import rrect, hexa  # noqa: E402
+from courbes_bezier import tracer, chemin_svg  # noqa: E402
 
 D = pathlib.Path(__file__).resolve().parent.parent / "creations" / "2026-11_medailles-carddass"
 REF = D / "ref"
@@ -63,21 +64,22 @@ def boite(pts):
     return [round(float(v), 3) for v in (*a.min(0), *a.max(0))]
 
 
-def fiche(nom, titre, forme, stops, angle, motifs, libelle_motif, ref_img, ref_box):
+def fiche(nom, titre, forme, stops, angle, motifs, libelle_motif, ref_img, ref_box, plume=False):
     b = boite(forme)
     o = (b[0] - MARGE, b[1] - MARGE)
     L, H = round(b[2] - b[0] + 2 * MARGE, 3), round(b[3] - b[1] + 2 * MARGE, 3)
     f = decaler(forme, o)
     el = [{"k": "deg", "g": "Médaille", "n": "Médaille – fond " + ("or" if "argent" not in titre else "argent"),
            "b": boite(f), "p": f, "a": angle, "s": stops},
-          {"k": "polys", "g": "Médaille", "n": libelle_motif, "c": NOIR, "eo": True, "p": [decaler(p, o) for p in motifs]}]
+          ({"k": "bez", "g": "Médaille", "n": libelle_motif, "c": NOIR, "d": chemin_svg(motifs, o)} if plume else
+           {"k": "polys", "g": "Médaille", "n": libelle_motif, "c": NOIR, "eo": True, "p": [decaler(p, o) for p in motifs]})]
     F = {"modele": "carte-carddass-or", "titre_fichier": titre, "format": {"largeur": L, "hauteur": H},
          "fond_perdu": 0, "securite": 0, "rayon": 0,
          "geo": {"repere": [0, 0, 0], "calques": [{"id": "medaille", "el": el}], "styles": {}},
          "images": {}, "libelles_calques": {"medaille": titre.split(" — ")[0]}, "cibles": {}, "calage": {}}
     (D / f"{nom}.json").write_text(json.dumps(F, ensure_ascii=False, indent=1), encoding="utf-8")
     # contrôle : contours posés sur la maquette
-    overlay(ref_img, ref_box, [forme] + motifs, str(D / f"{nom}_controle.png"), z=3)
+    overlay(ref_img, ref_box, [forme] + ([[q['a'] for q in m] for m in motifs] if plume else motifs), str(D / f"{nom}_controle.png"), z=3)
     print("ok", nom, L, "×", H, "mm")
 
 
@@ -105,9 +107,9 @@ def main():
     # 3) carré 超 or — même carré ; 超 détouré
     img = cv2.imread(str(REF / "cho_carre_redressee.png"))
     carre = [[round(x, 3), round(y, 3)] for x, y in rrect(SQ, 0.8, 10)]
-    CH = contours(img, [4.3, 2.9, 14.25, 12.8], 60, blur=1.2, eps=0.003, lisse_mm=0.22)
+    CH = contours(img, [4.3, 2.9, 14.25, 12.8], 60, blur=1.2, eps=0.002, lisse_mm=0.22)
     fiche("medaille_carre_cho", "Médaille carré 超 or — 10,6 × 10,55 mm", carre,
-          degrade(img, carre, angle=135), 135, CH, "超", img, [SQ[0] - .4, SQ[1] - .4, SQ[2] + .4, SQ[3] + .4])
+          degrade(img, carre, angle=135), 135, [tracer(c, tol=0.025) for c in CH], "超", img, [SQ[0] - .4, SQ[1] - .4, SQ[2] + .4, SQ[3] + .4], plume=True)
 
     # 4) médaille ronde 超 (carte 500, sens de lecture paysage) — disque (8,986 ; 56,420) r 5,53 ; 超 détouré (photo :
     #    lissage plus fort)
@@ -116,10 +118,10 @@ def main():
 
     def clip(cm, X0, Y0, S):
         cv2.circle(cm, (int((C[0] - X0) * S), int((C[1] - Y0) * S)), int((R - 0.25) * S), 1, -1)
-    G = contours(img, [C[0] - R, C[1] - R, C[0] + R, C[1] + R], 85, blur=2.0, eps=0.003, clip=clip, lisse_mm=0.32)
+    G = contours(img, [C[0] - R, C[1] - R, C[0] + R, C[1] + R], 85, blur=2.0, eps=0.002, clip=clip, lisse_mm=0.32)
     disque = cercle(C, R)
     fiche("medaille_ronde_cho_500", "Médaille ronde 超 or (carte 500) — 11,1 mm", disque,
-          degrade(img, disque, angle=135, eclair=1.08), 135, G, "超", img, [C[0] - R - .4, C[1] - R - .4, C[0] + R + .4, C[1] + R + .4])
+          degrade(img, disque, angle=135, eclair=1.08), 135, [tracer(c, tol=0.03) for c in G], "超", img, [C[0] - R - .4, C[1] - R - .4, C[0] + R + .4, C[1] + R + .4], plume=True)
 
 
 if __name__ == "__main__":

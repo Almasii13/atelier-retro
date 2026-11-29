@@ -187,7 +187,7 @@ def construire_scene_ps(scene, fiche):
 
     def chemin(ch):
         return [[{"a": [_doc(p["a"][0]), _doc(p["a"][1])],
-                  **({"g": [_doc(p["g"][0]), _doc(p["g"][1])], "d": [_doc(p["d"][0]), _doc(p["d"][1])]} if "g" in p else {})}
+                  **({"i": [_doc(p["i"][0]), _doc(p["i"][1])], "o": [_doc(p["o"][0]), _doc(p["o"][1])]} if "o" in p else {})}
                  for p in c] for c in ch]
 
     def calque_nom(c):

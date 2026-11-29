@@ -89,8 +89,17 @@
     for (var c = 0; c < chemins.length; c++) {
       var pts = [];
       for (var p = 0; p < chemins[c].length; p++) {
-        var a = chemins[c][p].a, pp = new PathPointInfo();
-        pp.kind = PointKind.CORNERPOINT; pp.anchor = a; pp.leftDirection = a; pp.rightDirection = a;
+        var q = chemins[c][p], a = q.a, pp = new PathPointInfo();
+        pp.anchor = a;
+        if (q.o) {
+          // tracé plume : dans Photoshop, leftDirection = poignée sortante (« Fwd »), rightDirection = entrante
+          pp.leftDirection = q.o; pp.rightDirection = q.i;
+          var vx1 = q.o[0] - a[0], vy1 = q.o[1] - a[1], vx2 = a[0] - q.i[0], vy2 = a[1] - q.i[1];
+          var lisse = Math.abs(vx1 * vy2 - vy1 * vx2) < 0.02 * (Math.sqrt(vx1 * vx1 + vy1 * vy1) * Math.sqrt(vx2 * vx2 + vy2 * vy2) + 1e-9);
+          pp.kind = lisse ? PointKind.SMOOTHPOINT : PointKind.CORNERPOINT;
+        } else {
+          pp.kind = PointKind.CORNERPOINT; pp.leftDirection = a; pp.rightDirection = a;
+        }
         pts.push(pp);
       }
       var sp = new SubPathInfo();

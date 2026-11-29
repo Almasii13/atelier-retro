@@ -21,6 +21,7 @@
 {% macro element(e) %}
 {% if e.k == 'poly' %}{{ svg(e.g) }}<polygon data-nom="{{ e.n }}" fill="{{ e.c }}" points="{{ pts(e.p) }}"/></svg>
 {% elif e.k == 'polys' %}{{ svg(e.g) }}<path data-nom="{{ e.n }}" fill="{{ e.c }}"{% if e.eo %} fill-rule="evenodd"{% endif %} d="{% for p in e.p %}M {{ pts(p) }}Z {% endfor %}"/></svg>
+{% elif e.k == 'bez' %}{{ svg(e.g) }}<path data-nom="{{ e.n }}" data-bez="1" fill="{{ e.c }}" fill-rule="evenodd" d="{{ e.d }}"/></svg>
 {% elif e.k == 'rect' %}{{ svg(e.g) }}<rect data-nom="{{ e.n }}" x="{{ e.b[0] }}" y="{{ e.b[1] }}" width="{{ '%.3f' % (e.b[2]-e.b[0]) }}" height="{{ '%.3f' % (e.b[3]-e.b[1]) }}"{% if e.r %} rx="{{ e.r }}"{% endif %} fill="{{ e.c }}"/></svg>
 {% elif e.k == 'cercle' %}{{ svg(e.g) }}<circle data-nom="{{ e.n }}" cx="{{ e.o[0] }}" cy="{{ e.o[1] }}" r="{{ e.r }}" fill="{{ e.c }}"/></svg>
 {% elif e.k == 'deg' %}<div class="abs" data-groupe="{{ e.g }}" data-nom="{{ e.n }}" style="{{ boite(e.b) }}{% if e.p %}{{ clip(e.b, e.p) }}{% endif %}background:linear-gradient({{ e.a }}deg{% for p, c in e.s %}, {{ c }} {{ p }}%{% endfor %})"></div>

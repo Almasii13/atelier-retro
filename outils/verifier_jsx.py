@@ -80,7 +80,16 @@ def main(jsx, original):
             coul = it.get("couleur", [128, 128, 128])
             if it["type"] == "degrade":
                 coul = it["stops"][len(it["stops"]) // 2]["c"]
-            d = " ".join("M " + " L ".join(f"{p['a'][0] / K},{p['a'][1] / K}" for p in ch) + " Z" for ch in it["chemins"])
+            def _seg(ch):
+                if "o" not in ch[0]:
+                    return "M " + " L ".join(f"{p['a'][0] / K},{p['a'][1] / K}" for p in ch) + " Z"
+                f = lambda q: f"{q[0] / K},{q[1] / K}"
+                s = "M " + f(ch[0]["a"])
+                for k in range(len(ch)):
+                    q, r = ch[k], ch[(k + 1) % len(ch)]
+                    s += f" C {f(q['o'])} {f(r['i'])} {f(r['a'])}"
+                return s + " Z"
+            d = " ".join(_seg(ch) for ch in it["chemins"])
             regle = ' fill-rule="evenodd"' if it.get("xor") else ""
             op = f' fill-opacity="{it["opacite"] / 100}"' if it.get("opacite") else ""
             svg.append(f'<path d="{d}"{regle}{op} fill="rgb({",".join(map(str, coul))})"/>')
